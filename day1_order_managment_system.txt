@@ -1,0 +1,177 @@
+Q-1 An online shopping company wants to develop an Order Management System. 
+The system stores information about customers, products, and customer orders. 
+
+• The Customer table stores customer details such as name, email, phone number, and city. 
+• The Product table stores product details such as product name, category, and price. 
+• The Orders table records which customer purchased which product, along with the quantity, order date, and total amount. 
+
+The company wants to generate an invoice that displays: 
+
+• Customer Name 
+• Product Name 
+• Product Price 
+• Quantity Purchased 
+• Total Amount 
+• Order Date 
+
+The company administration wants to generate reports such as: 
+
+• Display list of all customers 
+• Display list of all available products Name. 
+• Display total Products purchased by each customer 
+• Quantity of each product purchased by Particular Customer 
+ •  Customer invoice showing customer name, product name, quantity, price, and total amount
+• Customers who purchased products worth more than ₹5,000
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------
+
+create table customers(
+		c_id varchar2(5) primary key,
+		c_nm varchar2(20) not null,
+		email varchar2(20) ,
+		phno number(10) check (length(phno)=10),
+		city varchar2(20)
+)
+
+insert into customers values ('C101','Aayushi','aayushi@gmail.com',1234567890,'Ahmedabad');
+insert into customers values ('C102','Rahul','rahul@gmail.com',9876501234,'Surat');
+insert into customers values ('C103','Priya','priya@gmail.com',9876512345,'Vadodara');
+insert into customers values ('C104','Karan','karan@gmail.com',9876523456,'Rajkot');
+insert into customers values ('C105','Neha','neha@gmail.com',9876534567,'Bhavnagar');
+
+
+C_ID  C_NM                 EMAIL                      PHNO CITY
+----- -------------------- -------------------- ---------- --------------------
+C101  Aayushi              aayushi@gmaill.com   1234567890 Ahmedabad
+C102  Rahul                rahul@gmail.com      9876501234 Surat
+C103  Priya                priya@gmail.com      9876512345 Vadodara
+C104  Karan                karan@gmail.com      9876523456 Rajkot
+C105  Neha                 neha@gmail.com       9876534567 Bhavnagar
+
+=============================================================================================================================
+
+create table products1(
+		p_id varchar2(5) primary key,
+		p_nm varchar2(20) not null,
+		category varchar2(20) ,
+		price number(10) not null
+)
+
+
+insert into products1 values ('P101','Laptop','Electronics',55000);
+insert into products1 values ('P102','Mouse','Electronics',700);
+insert into products1 values ('P103','Keyboard','Electronics',1200);
+insert into products1 values ('P104','Printer','Electronics',8500);
+insert into products1 values ('P105','Monitor','Electronics',15000);
+
+P_ID  P_NM                 CATEGORY                  PRICE
+----- -------------------- -------------------- ----------
+P101  Laptop               Electronics               55000
+P102  Mouse                Electronics                 700
+P103  Keyboard             Electronics                1200
+P104  Printer              Electronics                8500
+P105  Monitor              Electronics               15000
+
+
+===========================================================================================================
+
+
+create table product_orders(
+		c_id varchar2(20) REFERENCES customers(c_id),
+		p_id varchar2(20) REFERENCES products1(p_id),
+		qty number(10) not null,
+		order_date date  not null,
+		tot_amt number(7,2) not null
+)
+
+insert into product_orders values ('C101','P101',1,DATE '2026-06-01',55000);
+insert into product_orders values ('C101','P102',2,DATE '2026-06-01',1400);
+insert into product_orders values ('C102','P103',3,DATE '2026-06-02',3600);
+insert into product_orders values ('C103','P105',1,DATE '2026-06-03',15000);
+insert into product_orders values ('C104','P104',2,DATE '2026-06-04',17000);
+
+C_ID                 P_ID                        QTY ORDER_DAT    TOT_AMT
+-------------------- -------------------- ---------- --------- ----------
+C101                 P101                          1 01-JUN-26      55000
+C101                 P102                          2 01-JUN-26       1400
+C102                 P103                          3 02-JUN-26       3600
+C103                 P105                          1 03-JUN-26      15000
+C104                 P104                          2 04-JUN-26      17000
+
+============================================================================================================
+
+
+
+1) Display list of all customers
+
+select  * from customers;
+
+C_ID  C_NM                 EMAIL                      PHNO CITY
+----- -------------------- -------------------- ---------- --------------------
+C101  Aayushi              aayushi@gmaill.com   1234567890 Ahmedabad
+C102  Rahul                rahul@gmail.com      9876501234 Surat
+C103  Priya                priya@gmail.com      9876512345 Vadodara
+C104  Karan                karan@gmail.com      9876523456 Rajkot
+C105  Neha                 neha@gmail.com       9876534567 Bhavnagar
+ 
+2) Display list of all available products Name
+
+select  p_nm from  products1;
+
+P_NM
+---------
+Laptop
+Mouse
+Keyboard
+Printer
+Monitor 
+
+
+3) Display total Products purchased by each customer 
+
+select c.c_nm,sum(o.qty) as tot_product from customers c join product_orders o on c.c_id=o.c_id group by c.c_nm,c.c_id
+SQL> /
+
+C_NM                 TOT_PRODUCT
+-------------------- -----------
+Aayushi                        3
+Rahul                          3
+Priya                          1
+Karan                          2
+
+
+4)Quantity of each product purchased by Particular Customer 
+
+SELECT c.c_nm,p.p_nm,o.qty FROM customers c JOIN product_orders o ON c.c_id =o.c_id JOIN products1 p ON o.p_id = p.p_id WHERE c.c_nm = 'Aayushi'
+SQL> /
+
+C_NM                 P_NM                        QTY
+-------------------- -------------------- ----------
+Aayushi              Laptop                        1
+Aayushi              Mouse                         2
+
+
+5)Customer invoice showing customer name, product name, quantity, price, and total amount
+
+SQL> SELECT c.c_nm AS Customer_Name, p.p_nm AS Product_Name, o.qty, p.price, o.tot_amt AS Total_Amount FROM 
+customers c JOIN product_orders o ON c.c_id = o.c_id JOIN products1 p ON o.p_id = p.p_id;
+
+CUSTOMER_NAME        PRODUCT_NAME                QTY      PRICE TOTAL_AMOUNT
+-------------------- -------------------- ---------- ---------- ------------
+Aayushi              Laptop                        1      55000        55000
+Aayushi              Mouse                         2        700         1400
+Rahul                Keyboard                      3       1200         3600
+Karan                Printer                       2       8500        17000
+Priya                Monitor                       1      15000        15000
+
+
+6) Customers who purchased products worth more than ₹5,000
+
+SQL> SELECT c.c_id, c.c_nm, SUM(o.tot_amt) AS Total_AMOUNT FROM customers c JOIN product_orders o ON c.c_id = o.c_id GROUP BY c.c_id, c.c_nm HAVING SUM(o.tot_amt) > 5000;
+
+C_ID  C_NM                 TOTAL_AMOUNT
+----- -------------------- ------------
+C101  Aayushi                     56400
+C103  Priya                       15000
+C104  Karan                       17000
